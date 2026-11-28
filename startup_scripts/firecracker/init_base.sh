@@ -162,6 +162,9 @@ sudo chroot "$ROOTFS_DIR" /bin/bash -c '
     if ! grep -q "Auto-start herdr as the default terminal" /root/.bashrc; then
         cat >> /root/.bashrc << HERDR_PROFILE
 
+# Colored prompt: green user@host, blue path (root bashrc lacks color_prompt logic)
+PS1='\${debian_chroot:+(\$debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\\$ '
+
 # Auto-start herdr as the default terminal
 case "\$HERDR_ENV" in
   1) ;; # already inside a herdr pane, do nothing

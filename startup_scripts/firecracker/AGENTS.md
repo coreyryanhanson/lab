@@ -4,6 +4,11 @@ Bash-only project: builds a Debian Trixie rootfs, then boots Firecracker microVM
 with a read-only base + writable overlay. No tests, no linter, no CI, no package
 manager. Verification means booting a VM from this directory.
 
+`browser/` is lab-only compose bindings for the remote-browser container
+(pi-lean-dimension `chromium-remote` backend; VM reach allowed via
+`HOST_SERVICE_PORTS`). Nothing here sources it — run compose with the repo's
+compose.yaml plus this override.
+
 Run every command from this directory. Every script except `show_disk_usage.sh`
 sources `config.sh`, the single source of truth for paths, IPs, VM resources and
 `HOST_SERVICE_PORTS`.

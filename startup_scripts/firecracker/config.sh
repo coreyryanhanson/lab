@@ -24,7 +24,8 @@ MASK="/30"
 FC_MAC="06:00:AC:10:00:02"
 # Host services accessible from VM
 # 8001 llama.cpp | 6806 SiYuan | 2049 NFSv4 (rw scratch) | 2022 rclone sftp (ro library)
-HOST_SERVICE_PORTS="8001 12315 6806 2049 2022"
+# 9222 remote-browser CDP (pi-lean-dimension) | 9223 reserved: firefox variant
+HOST_SERVICE_PORTS="8001 12315 6806 2049 2022 9222"
 # Port nfs-share.sh serves the read-only library on (rclone sftp). Must stay
 # listed in HOST_SERVICE_PORTS or the VM firewall blocks it.
 RO_PORT="2022"
