@@ -2,12 +2,21 @@
 # after the repo's compose.yaml — "!override" replaces the base port list
 # (compose >= 2.24). Firewall side: HOST_SERVICE_PORTS in config.sh.
 services:
-  remote-browser:
+  remote-browser-chromium:
+    devices:
+      - "nvidia.com/gpu=all"
     environment:
       VNC_PASSWORD: "CHANGE-ME"
-      TZ: "Europe/Berlin"
+      TZ: "Europe/Madrid"
     ports: !override
       - "192.168.100.1:9222:9222"   # CDP, VM-facing veth IP
       - "127.0.0.1:7900:7900"       # noVNC, host loopback only
-      # - "192.168.100.1:9223:9223" # firefox, when it lands
-      # - "127.0.0.1:7901:7901"
+  remote-browser-firefox:
+    devices:
+      - "nvidia.com/gpu=all"
+    environment:
+      VNC_PASSWORD: "CHANGE-ME"
+      TZ: "Europe/Madrid"
+    ports: !override
+      - "192.168.100.1:9223:9222"   # CDP, VM-facing veth IP
+      - "127.0.0.1:7901:7900"       # noVNC, host loopback only
