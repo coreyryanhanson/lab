@@ -8,6 +8,10 @@ services:
     environment:
       VNC_PASSWORD: "CHANGE-ME"
       TZ: "Europe/Madrid"
+    # Lab GPU experiment: force ANGLE onto Vulkan hardware (see
+    # sidecar-chromium-gpu.cjs header). Remove the mount once verified.
+    volumes:
+      - "${HOME}/gitrepos/lab/startup_scripts/firecracker/browser/sidecar-chromium-gpu.cjs:/opt/sidecar/sidecar.cjs:ro"
     ports: !override
       - "192.168.100.1:9222:9222"   # CDP, VM-facing veth IP
       - "127.0.0.1:7900:7900"       # noVNC, host loopback only
@@ -17,6 +21,13 @@ services:
     environment:
       VNC_PASSWORD: "CHANGE-ME"
       TZ: "Europe/Madrid"
+      # Hypothesis-1 test from gpu-in-containers.md: force GLVND's EGL dispatch
+      # to NVIDIA only. Remove if Firefox fails to start GL at all.
+      MOZ_X11_EGL: "1"
+      # GLVND dispatch → NVIDIA only
+      __EGL_VENDOR_LIBRARY_FILENAMES: >-
+        /usr/share/glvnd/egl_vendor.d/10_nvidia.json
     ports: !override
       - "192.168.100.1:9223:9222"   # CDP, VM-facing veth IP
       - "127.0.0.1:7901:7900"       # noVNC, host loopback only
+
