@@ -9,6 +9,9 @@ FROM remote-browser-firefox:latest
 # RUN in this stage, only to the FROM line itself.
 ARG VGL_VERSION=3.1.5
 
+# The base image ends with USER browser; apt needs root for this layer, and
+# the runtime user must be restored afterwards to match the recipe image.
+USER root
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends curl \
 	&& curl -fsSL -o /tmp/vgl.deb \
@@ -17,3 +20,4 @@ RUN apt-get update \
 	&& rm -f /tmp/vgl.deb \
 	&& rm -rf /var/lib/apt/lists/* \
 	&& command -v vglrun
+USER browser
