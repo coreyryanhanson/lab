@@ -9,7 +9,9 @@ services:
       VNC_PASSWORD: "CHANGE-ME"
       TZ: "Europe/Madrid"
     # Lab GPU experiment: force ANGLE onto Vulkan hardware (see
-    # sidecar-chromium-gpu.cjs header). Remove the mount once verified.
+    # sidecar-chromium-gpu.cjs header) — verified: ANGLE (NVIDIA, RTX 4090).
+    # Upstream candidate for the recipe sidecar; keep the mount until that
+    # lands.
     volumes:
       - "${HOME}/gitrepos/lab/startup_scripts/firecracker/browser/sidecar-chromium-gpu.cjs:/opt/sidecar/sidecar.cjs:ro"
     ports: !override
@@ -18,19 +20,27 @@ services:
   remote-browser-firefox:
     devices:
       - "nvidia.com/gpu=all"
+    # Lab GPU experiment: recipe image + VirtualGL (see Dockerfile.firefox-vgl
+    # header). The recipe-built remote-browser-firefox:latest must exist.
+    build:
+      context: "${HOME}/gitrepos/lab/startup_scripts/firecracker/browser"
+      dockerfile: Dockerfile.firefox-vgl
+    image: remote-browser-firefox-vgl:latest
     environment:
       VNC_PASSWORD: "CHANGE-ME"
       TZ: "Europe/Madrid"
-      # Hypothesis-1 test from gpu-in-containers.md: force GLVND's EGL dispatch
-      # to NVIDIA only. Remove if Firefox fails to start GL at all.
-      MOZ_X11_EGL: "1"
-      # GLVND dispatch → NVIDIA only
+      # VirtualGL EGL back end; the sidecar is wrapped in vglrun by start-vgl.sh
+      VGL_DISPLAY: "EGL"
+      # GLVND dispatch → NVIDIA only. Load-bearing: NVIDIA EGL fails on the
+      # X11 platform under Xvfb, which is what pushes Firefox onto GLX — the
+      # path vglrun intercepts.
       __EGL_VENDOR_LIBRARY_FILENAMES: >-
         /usr/share/glvnd/egl_vendor.d/10_nvidia.json
-    # Lab GPU experiment: force X11 EGL via prefs (see
-    # sidecar-firefox-gpu.cjs header). Remove the mount once verified.
     volumes:
+      # Prefs still force the EGL attempt; harmless — EGL fails, Firefox
+      # falls back to GLX (verified: no libEGL in the process maps).
       - "${HOME}/gitrepos/lab/startup_scripts/firecracker/browser/sidecar-firefox-gpu.cjs:/opt/sidecar/sidecar-firefox.cjs:ro"
+      - "${HOME}/gitrepos/lab/startup_scripts/firecracker/browser/start-vgl.sh:/usr/local/bin/start.sh:ro"
     ports: !override
       - "192.168.100.1:9223:9222"   # CDP, VM-facing veth IP
       - "127.0.0.1:7901:7900"       # noVNC, host loopback only

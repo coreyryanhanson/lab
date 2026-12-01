@@ -1,0 +1,19 @@
+# Lab GPU experiment: firefox image + VirtualGL. Keeps the recipe image as
+# the base and adds VGL so the sidecar can be wrapped in vglrun (EGL back
+# end): GLX calls from the headed Firefox are rendered on the NVIDIA GPU via
+# surfaceless EGL and blitted into the Xvfb display. Built from the
+# recipe-built remote-browser-firefox:latest, so the recipe Dockerfile stays
+# untouched. Override wires this in via build.context/dockerfile + image.
+FROM remote-browser-firefox:latest
+# VGL version pinned here (not pre-FROM): a pre-FROM ARG is not visible to
+# RUN in this stage, only to the FROM line itself.
+ARG VGL_VERSION=3.1.5
+
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends curl \
+	&& curl -fsSL -o /tmp/vgl.deb \
+		"https://sourceforge.net/projects/virtualgl/files/${VGL_VERSION}/virtualgl_${VGL_VERSION}_amd64.deb/download" \
+	&& apt-get install -y --no-install-recommends /tmp/vgl.deb \
+	&& rm -f /tmp/vgl.deb \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& command -v vglrun
