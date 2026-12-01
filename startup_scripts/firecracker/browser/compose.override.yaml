@@ -27,6 +27,10 @@ services:
       # GLVND dispatch → NVIDIA only
       __EGL_VENDOR_LIBRARY_FILENAMES: >-
         /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+    # Lab GPU experiment: force X11 EGL via prefs (see
+    # sidecar-firefox-gpu.cjs header). Remove the mount once verified.
+    volumes:
+      - "${HOME}/gitrepos/lab/startup_scripts/firecracker/browser/sidecar-firefox-gpu.cjs:/opt/sidecar/sidecar-firefox.cjs:ro"
     ports: !override
       - "192.168.100.1:9223:9222"   # CDP, VM-facing veth IP
       - "127.0.0.1:7901:7900"       # noVNC, host loopback only
