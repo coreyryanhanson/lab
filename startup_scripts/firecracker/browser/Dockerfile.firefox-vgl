@@ -15,7 +15,7 @@ USER root
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends curl \
 	&& curl -fsSL -o /tmp/vgl.deb \
-		"https://sourceforge.net/projects/virtualgl/files/${VGL_VERSION}/virtualgl_${VGL_VERSION}_amd64.deb/download" \
+		"https://github.com/VirtualGL/virtualgl/releases/download/${VGL_VERSION}/virtualgl_${VGL_VERSION}_amd64.deb" \
 	&& apt-get install -y --no-install-recommends /tmp/vgl.deb \
 	&& rm -f /tmp/vgl.deb \
 	&& rm -rf /var/lib/apt/lists/* \
